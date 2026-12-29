@@ -31,8 +31,21 @@ jobs:
           go-version-file: ${{ inputs.go-version-file }}
 
       - name: Run tests
+        shell: bash
         run: |
-          go test ./...
+          set +e
+          go test ./... 2>&1 | tee test-output.txt
+          status=${PIPESTATUS[0]}
+          set -e
+
+          {
+            echo '### Go test results'
+            echo '```'
+            cat test-output.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$status"
 
       - name: Check GoReleaser
         if: inputs.uses-goreleaser
